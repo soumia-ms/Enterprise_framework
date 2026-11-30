@@ -1,0 +1,3 @@
+Candidate Name: Senior SDET Automation Engineer
+Experience: 4+ Years Enterprise Framework Engineering
+Primary Stack: Playwright, Modern JavaScript (ESM), CI/CD, Allure

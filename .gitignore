@@ -1,0 +1,38 @@
+
+# Playwright
+node_modules/
+.env
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+#Allure artifacts
+allure-results/
+allure-report/
+reports/
+
+#Environment files
+.env
+.env.*
+!.env.example
+auth.json
+storagestate.json
+.auth/
+
+
+#Auth session - session storage
+test-data/auth/*
+!test-data/auth/.gitkeep
+
+
+#Downloads 
+test-data/downloads/*
+!test-data/downloads/.gitkeep
+# OS /Editor files 
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,47 @@
+{
+  "name": "enterprise-playwright-framework",
+  "version": "1.0.0",
+  "description": "Enterprise Playwright test framework with POM, fixtures, Allure reporting, and Faker test data",
+  "scripts": {
+    "test:qa": "node utils/run-tests.js qa",
+    "test:prod": "node utils/run-tests.js prod",
+    "test:both": "node utils/run-tests.js both",
+    "test:discover": "playwright test --list --reporter=list",
+    "format:check": "prettier --check .",
+    "report:html:qa": "playwright show-report playwright-report/qa",
+    "report:html:prod": "playwright show-report playwright-report/prod",
+    "report:html:both": "node utils/merge-html.js",
+    "report:html:both:open": "npm run report:html:both && playwright show-report playwright-report/both",
+    "report:allure:qa": "allure generate --clean allure-results/qa --output allure-report/qa",
+    "report:allure:prod": "allure generate --clean allure-results/prod --output allure-report/prod",
+    "report:allure:both": "node utils/allure-report.js generate",
+    "allure:serve:qa": "allure serve allure-results/qa",
+    "allure:serve:prod": "allure serve allure-results/prod",
+    "allure:serve:both": "node utils/allure-report.js serve"
+  },
+  "keywords": [
+    "Automation",
+    "Playwright",
+    "POM"
+  ],
+  "author": "Tharun",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=24",
+    "npm": ">=10"
+  },
+  "devDependencies": {
+    "@playwright/mcp": "^0.0.84",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.6",
+    "prettier": "^3.10.1"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "allure-commandline": "^2.46.1",
+    "allure-playwright": "^3.14.0",
+    "dotenv": "^18.0.9"
+  }
+}

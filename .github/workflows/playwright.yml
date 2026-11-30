@@ -1,0 +1,97 @@
+name: Enterprise Playwright Automation
+
+on:
+  pull_request:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target Environment'
+        required: true
+        type: choice
+        default: 'both'
+        options:
+          - 'qa'
+          - 'prod'
+          - 'both'
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run format:check
+      - name: Discover Playwright tests
+        env:
+          ENV: qa
+          QA_BASE_URL: https://example.invalid
+        run: npm run test:discover
+
+  configure-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      environments: ${{ steps.set-matrix.outputs.environments }}
+    steps:
+      - id: set-matrix
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo 'environments=["qa"]' >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event_name }}" == "schedule" || "${{ inputs.environment }}" == "both" ]]; then
+            echo 'environments=["qa", "prod"]' >> $GITHUB_OUTPUT
+          else
+            echo "environments=[\"${{ inputs.environment }}\"]" >> $GITHUB_OUTPUT
+          fi
+
+  automation:
+    needs: [configure-matrix, quality]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJson(needs.configure-matrix.outputs.environments) }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run Playwright Tests
+        env:
+          ENV: ${{ matrix.environment }}
+          QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
+          QA_USERNAME: ${{ secrets.QA_USERNAME }}
+          QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+          PROD_BASE_URL: ${{ secrets.PROD_BASE_URL }}
+          PROD_USERNAME: ${{ secrets.PROD_USERNAME }}
+          PROD_PASSWORD: ${{ secrets.PROD_PASSWORD }}
+        run: npm run test:${{ matrix.environment }}
+      - name: Generate Allure Report
+        if: always()
+        run: npx allure generate --clean allure-results/${{ matrix.environment }} --output allure-report/${{ matrix.environment }}
+      - name: Upload Allure Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-${{ matrix.environment }}
+          path: allure-report/${{ matrix.environment }}/
+          retention-days: 30
+      - name: Upload Playwright Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.environment }}
+          path: playwright-report/${{ matrix.environment }}/
+          retention-days: 30
